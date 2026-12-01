@@ -10,8 +10,10 @@ tab itself should show a quiet, slowly changing marker until they look at it.
 
 - When Claude finishes a turn (`Stop`) or waits on the user (`Notification`:
   permission prompt, question, idle), its tmux window's tab shows a marker.
-- The marker animates slowly: an orange bold `●` and `○` swap every 2 seconds
-  (was `✦`/`✧` in 0.1.0; changed to be easier to spot).
+- The marker animates slowly: a bold `•` pulses orange / pale orange every 2
+  seconds. History: `✦`/`✧` in 0.1.0 (hard to spot), orange `●`/`○` in 0.2.0
+  (sits low in fonts like Fira Code). The bullet is drawn centred on the text in
+  most fonts, and one glyph avoids borrowing a missing partner from a fallback.
 - The marker clears when the user switches to that tab.
 - Any pane in a split window can light its window's tab.
 - Install is two `/plugin` commands; no hand edits to `tmux.conf` or

@@ -10,9 +10,10 @@
 [ -n "${TMUX:-}" ] && [ -n "${TMUX_PANE:-}" ] || exit 0
 command -v tmux >/dev/null 2>&1 || exit 0
 
-# An orange ● and ○ swap every 2 seconds on flagged windows. Override in
+# A bold • pulses orange / pale orange every 2 seconds on flagged windows.
+# The bullet is the one dot most fonts centre on the text. Override in
 # tmux.conf with: set -g @claude_nudge '...'
-default_marker='#{?window_bell_flag,#[fg=colour166]#[bold]#{?#{e|<:#{e|m:%S,4},2},●,○}#[default] ,}'
+default_marker='#{?window_bell_flag,#[bold]#{?#{e|<:#{e|m:%S,4},2},#[fg=colour166],#[fg=colour216]}•#[default] ,}'
 # What 0.1.0 stored in @claude_nudge. It was never the user's choice; drop it.
 v1_marker='#{?window_bell_flag,#{?#{e|<:#{e|m:%S,4},2},✦,✧} ,}'
 

@@ -9,7 +9,7 @@ set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SCRIPT="$ROOT/scripts/nudge.sh"
 SOCK="nudge-test-$$"
-DEFAULT_MARKER='#{?window_bell_flag,#[fg=colour166]#[bold]#{?#{e|<:#{e|m:%S,4},2},●,○}#[default] ,}'
+DEFAULT_MARKER='#{?window_bell_flag,#[bold]#{?#{e|<:#{e|m:%S,4},2},#[fg=colour166],#[fg=colour216]}•#[default] ,}'
 V1_MARKER='#{?window_bell_flag,#{?#{e|<:#{e|m:%S,4},2},✦,✧} ,}' # what 0.1.0 stored in @claude_nudge
 FORMAT_DEFAULT='#{T:@claude_nudge_active}#I:#W#{?window_flags,#{s|!||:window_flags}, }'
 FAILED=0
@@ -111,8 +111,8 @@ test_format_default() {
 	expect test_format_default format "$(t show -gwv window-status-format)" "$FORMAT_DEFAULT" || return
 
 	case $rendered in
-	"● "* | "○ "*) ;;
-	*) expect test_format_default "rendered starts with marker" "$rendered" "● ..." || return ;;
+	"• "*) ;;
+	*) expect test_format_default "rendered starts with marker" "$rendered" "• ..." || return ;;
 	esac
 
 	case $rendered in

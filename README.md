@@ -3,13 +3,13 @@
 A Claude Code plugin that marks your tmux tab when Claude is done or needs you.
 
 Running several Claude sessions in tmux windows? When one of them finishes, or
-stops to ask for permission, its tab gets a small orange dot that slowly blinks until
+stops to ask for permission, its tab gets a small orange dot that slowly pulses until
 you switch to it. Your window names stay as they are; no sounds, no background
 processes, nothing to add to `tmux.conf`.
 
 ```
- 1:k9s  2:api*  ● 3:frontend  4:notes
-                ↑ orange, swaps ● ↔ ○ every 2 seconds, gone once you open the tab
+ 1:k9s  2:api*  • 3:frontend  4:notes
+                ↑ pulses orange ↔ pale orange every 2 seconds, gone once you open the tab
 ```
 
 ## Install
@@ -34,7 +34,7 @@ Then restart any Claude Code sessions that are already running.
 
 1. Start `claude` in a tmux window and give it something to do.
 2. Switch to another window.
-3. When Claude finishes, the first window's tab shows an orange `●`. Switch back and it's gone.
+3. When Claude finishes, the first window's tab shows an orange `•`. Switch back and it's gone.
 
 ## How it works
 
@@ -70,16 +70,19 @@ takes effect the next time Claude rings.
 
 ```sh
 # a static orange dot (doesn't touch status-interval)
-set -g @claude_nudge '#{?window_bell_flag,#[fg=colour166]#[bold]●#[default] ,}'
+set -g @claude_nudge '#{?window_bell_flag,#[fg=colour166]#[bold]•#[default] ,}'
 
-# slower: swap every 5 seconds
-set -g @claude_nudge '#{?window_bell_flag,#[fg=colour166]#[bold]#{?#{e|<:#{e|m:%S,10},5},●,○}#[default] ,}'
+# slower: pulse every 5 seconds
+set -g @claude_nudge '#{?window_bell_flag,#[bold]#{?#{e|<:#{e|m:%S,10},5},#[fg=colour166],#[fg=colour216]}•#[default] ,}'
+
+# a bigger circle that swaps filled/empty (sits low in some fonts, e.g. Fira Code)
+set -g @claude_nudge '#{?window_bell_flag,#[fg=colour166]#[bold]#{?#{e|<:#{e|m:%S,4},2},●,○}#[default] ,}'
 
 # a star in the tab's own colour
 set -g @claude_nudge '#{?window_bell_flag,#{?#{e|<:#{e|m:%S,10},5},✦,✧} ,}'
 ```
 
-`colour166` is orange; any tmux colour works (`red`, `colour33`, `#ff8700`).
+`colour166` is orange and `colour216` pale orange; any tmux colour works (`red`, `colour33`, `#ff8700`).
 `#[default]` switches back to the tab's normal style after the marker.
 
 ## Limitations

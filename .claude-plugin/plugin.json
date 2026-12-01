@@ -1,7 +1,7 @@
 {
   "name": "tmux-nudge",
-  "version": "0.2.0",
-  "description": "Marks your tmux tab with a slowly blinking orange dot when Claude is done or needs you.",
+  "version": "0.3.0",
+  "description": "Marks your tmux tab with a slowly pulsing orange dot when Claude is done or needs you.",
   "author": {
     "name": "slash3b",
     "url": "https://github.com/slash3b"

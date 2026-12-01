@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "tmux-nudge",
-      "description": "Marks your tmux tab with a slowly blinking orange dot when Claude is done or needs you.",
+      "description": "Marks your tmux tab with a slowly pulsing orange dot when Claude is done or needs you.",
       "source": "./",
       "category": "productivity"
     }
