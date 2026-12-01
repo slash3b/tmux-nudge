@@ -1,4 +1,4 @@
-# tmux-claude-nudge — design
+# tmux-nudge — design
 
 ## Why
 
@@ -55,9 +55,9 @@ look too and re-applies it on every ring.
 - `hooks/hooks.json` wires the script to `Stop` and `Notification`.
 - `.claude-plugin/plugin.json` + `.claude-plugin/marketplace.json` (source
   `./`) so the repo is its own marketplace:
-  `/plugin marketplace add slash3b/tmux-claude-nudge`.
+  `/plugin marketplace add slash3b/tmux-nudge`.
 - `tests/test.sh` runs the script against a throwaway tmux server.
-- Public GitHub repo `slash3b/tmux-claude-nudge`, MIT, README with install,
+- Public GitHub repo `slash3b/tmux-nudge`, MIT, README with install,
   customization, what it changes in tmux, uninstall.
 
 ## Known trade-offs

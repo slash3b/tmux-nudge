@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "tmux-nudge",
+  "description": "Claude Code plugin: marks your tmux tab when Claude is done or needs you.",
+  "owner": {
+    "name": "slash3b",
+    "url": "https://github.com/slash3b"
+  },
+  "plugins": [
+    {
+      "name": "tmux-nudge",
+      "description": "Marks your tmux tab with a slowly blinking ✦ when Claude is done or needs you.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

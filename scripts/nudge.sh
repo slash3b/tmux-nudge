@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tmux-claude-nudge: mark this tmux window's tab when Claude Code needs you.
+# tmux-nudge: mark this tmux window's tab when Claude Code needs you.
 #
 # Wired to Claude Code's Stop and Notification hooks. It rings the bell in the
 # pane Claude runs in; tmux then flags the window (unless you are looking at
