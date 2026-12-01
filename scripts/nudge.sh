@@ -10,23 +10,36 @@
 [ -n "${TMUX:-}" ] && [ -n "${TMUX_PANE:-}" ] || exit 0
 command -v tmux >/dev/null 2>&1 || exit 0
 
-# ✦ and ✧ swap every 2 seconds on flagged windows. Override in tmux.conf with
-# set -g @claude_nudge '...'
-default_marker='#{?window_bell_flag,#{?#{e|<:#{e|m:%S,4},2},✦,✧} ,}'
+# An orange ● and ○ swap every 2 seconds on flagged windows. Override in
+# tmux.conf with: set -g @claude_nudge '...'
+default_marker='#{?window_bell_flag,#[fg=colour166]#[bold]#{?#{e|<:#{e|m:%S,4},2},●,○}#[default] ,}'
+# What 0.1.0 stored in @claude_nudge. It was never the user's choice; drop it.
+v1_marker='#{?window_bell_flag,#{?#{e|<:#{e|m:%S,4},2},✦,✧} ,}'
 
 {
-	if [ -z "$(tmux show -gqv @claude_nudge)" ]; then
-		tmux set -g @claude_nudge "$default_marker"
+	# @claude_nudge is yours; @claude_nudge_active is what gets drawn: your
+	# marker if you set one, otherwise this version's default.
+	marker=$(tmux show -gqv @claude_nudge)
+	if [ "$marker" = "$v1_marker" ]; then
+		tmux set -gu @claude_nudge
+		marker=
 	fi
 
+	if [ -z "$marker" ]; then
+		marker=$default_marker
+	fi
+
+	tmux set -g @claude_nudge_active "$marker"
+
 	# Put the marker in front of the existing format (keeps themes intact) and
-	# hide tmux's own "!" bell flag, which the marker replaces.
+	# hide tmux's own "!" bell flag, which the marker replaces. Also drop the
+	# 0.1.0 prefix if it is still there.
 	format=$(tmux show -gwv window-status-format)
 	case $format in
-	*@claude_nudge*) ;;
+	*@claude_nudge_active*) ;;
 	*)
-		format=$(printf '%s' "$format" | sed 's/#{window_flags}/#{s|!||:window_flags}/g')
-		tmux set -gw window-status-format "#{T:@claude_nudge}$format"
+		format=$(printf '%s' "$format" | sed -e 's/#{T:@claude_nudge}//g' -e 's/#{window_flags}/#{s|!||:window_flags}/g')
+		tmux set -gw window-status-format "#{T:@claude_nudge_active}$format"
 		;;
 	esac
 
@@ -35,7 +48,7 @@ default_marker='#{?window_bell_flag,#{?#{e|<:#{e|m:%S,4},2},✦,✧} ,}'
 
 	# Only an animated (clock-based) marker needs a redraw every second; a
 	# static marker leaves your status-interval, and your #() widgets, alone.
-	case $(tmux show -gqv @claude_nudge) in
+	case $marker in
 	*%*) tmux set -g status-interval 1 ;;
 	esac
 

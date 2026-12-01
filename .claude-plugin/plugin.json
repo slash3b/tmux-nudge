@@ -1,7 +1,7 @@
 {
   "name": "tmux-nudge",
-  "version": "0.1.0",
-  "description": "Marks your tmux tab with a slowly blinking ✦ when Claude is done or needs you.",
+  "version": "0.2.0",
+  "description": "Marks your tmux tab with a slowly blinking orange dot when Claude is done or needs you.",
   "author": {
     "name": "slash3b",
     "url": "https://github.com/slash3b"
@@ -9,5 +9,9 @@
   "homepage": "https://github.com/slash3b/tmux-nudge",
   "repository": "https://github.com/slash3b/tmux-nudge",
   "license": "MIT",
-  "keywords": ["tmux", "notifications", "hooks"]
+  "keywords": [
+    "tmux",
+    "notifications",
+    "hooks"
+  ]
 }

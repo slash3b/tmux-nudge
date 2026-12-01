@@ -9,7 +9,9 @@ set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SCRIPT="$ROOT/scripts/nudge.sh"
 SOCK="nudge-test-$$"
-DEFAULT_MARKER='#{?window_bell_flag,#{?#{e|<:#{e|m:%S,4},2},✦,✧} ,}'
+DEFAULT_MARKER='#{?window_bell_flag,#[fg=colour166]#[bold]#{?#{e|<:#{e|m:%S,4},2},●,○}#[default] ,}'
+V1_MARKER='#{?window_bell_flag,#{?#{e|<:#{e|m:%S,4},2},✦,✧} ,}' # what 0.1.0 stored in @claude_nudge
+FORMAT_DEFAULT='#{T:@claude_nudge_active}#I:#W#{?window_flags,#{s|!||:window_flags}, }'
 FAILED=0
 
 t() { tmux -L "$SOCK" -f /dev/null "$@"; }
@@ -29,6 +31,7 @@ reset() {
 	t set -gu bell-action
 	t set -gu status-interval
 	t set -gu @claude_nudge
+	t set -gu @claude_nudge_active
 	t select-window -t t:0
 	t select-window -t t:1
 }
@@ -93,7 +96,8 @@ test_settings() {
 	expect test_settings bell-action "$(t show -gv bell-action)" none &&
 		expect test_settings status-interval "$(t show -gv status-interval)" 1 &&
 		expect test_settings window-status-bell-style "$(t show -gwv window-status-bell-style)" default &&
-		expect test_settings @claude_nudge "$(t show -gv @claude_nudge)" "$DEFAULT_MARKER" &&
+		expect test_settings @claude_nudge_active "$(t show -gqv @claude_nudge_active)" "$DEFAULT_MARKER" &&
+		expect test_settings "@claude_nudge left unset" "$(t show -gqv @claude_nudge)" "" &&
 		pass test_settings
 }
 
@@ -102,13 +106,13 @@ test_format_default() {
 	run_nudge t:0.0
 
 	local rendered
-	rendered=$(t display -p -t t:0 '#{T:window-status-format}')
-	expect test_format_default format "$(t show -gwv window-status-format)" \
-		'#{T:@claude_nudge}#I:#W#{?window_flags,#{s|!||:window_flags}, }' || return
+	# drop #[style] blocks so only the visible text is left
+	rendered=$(t display -p -t t:0 '#{T:window-status-format}' | sed 's/#\[[^]]*\]//g')
+	expect test_format_default format "$(t show -gwv window-status-format)" "$FORMAT_DEFAULT" || return
 
 	case $rendered in
-	"✦ "* | "✧ "*) ;;
-	*) expect test_format_default "rendered starts with marker" "$rendered" "✦ ..." || return ;;
+	"● "* | "○ "*) ;;
+	*) expect test_format_default "rendered starts with marker" "$rendered" "● ..." || return ;;
 	esac
 
 	case $rendered in
@@ -123,7 +127,7 @@ test_custom_format_preserved() {
 	t set -gw window-status-format '#[fg=blue]#I #W'
 	run_nudge t:0.0
 	expect test_custom_format_preserved format "$(t show -gwv window-status-format)" \
-		'#{T:@claude_nudge}#[fg=blue]#I #W' &&
+		'#{T:@claude_nudge_active}#[fg=blue]#I #W' &&
 		pass test_custom_format_preserved
 }
 
@@ -133,7 +137,32 @@ test_user_marker_preserved() {
 	run_nudge t:0.0
 	expect test_user_marker_preserved @claude_nudge "$(t show -gv @claude_nudge)" \
 		'#{?window_bell_flag,● ,}' &&
+		expect test_user_marker_preserved @claude_nudge_active "$(t show -gqv @claude_nudge_active)" \
+			'#{?window_bell_flag,● ,}' &&
 		pass test_user_marker_preserved
+}
+
+# A new default must reach people who already have an older one applied.
+test_default_follows_updates() {
+	reset
+	t set -g @claude_nudge_active 'OLD'
+	run_nudge t:0.0
+	expect test_default_follows_updates @claude_nudge_active "$(t show -gqv @claude_nudge_active)" \
+		"$DEFAULT_MARKER" &&
+		pass test_default_follows_updates
+}
+
+# 0.1.0 stored its default in @claude_nudge and prefixed #{T:@claude_nudge}.
+test_migrates_v1_state() {
+	reset
+	t set -g @claude_nudge "$V1_MARKER"
+	t set -gw window-status-format '#{T:@claude_nudge}#I:#W#{?window_flags,#{s|!||:window_flags}, }'
+	run_nudge t:0.0
+	expect test_migrates_v1_state format "$(t show -gwv window-status-format)" "$FORMAT_DEFAULT" &&
+		expect test_migrates_v1_state "@claude_nudge unset" "$(t show -gqv @claude_nudge)" "" &&
+		expect test_migrates_v1_state @claude_nudge_active "$(t show -gqv @claude_nudge_active)" \
+			"$DEFAULT_MARKER" &&
+		pass test_migrates_v1_state
 }
 
 test_static_marker_keeps_interval() {
@@ -153,6 +182,7 @@ test_idempotent_and_reapplies() {
 
 	local count
 	count=$(t show -gwv window-status-format | grep -o '@claude_nudge' | wc -l | tr -d ' ')
+	expect test_idempotent_and_reapplies format "$(t show -gwv window-status-format)" "$FORMAT_DEFAULT" || return
 	expect test_idempotent_and_reapplies "prefix count" "$count" 1 &&
 		expect test_idempotent_and_reapplies status-interval "$(t show -gv status-interval)" 1 &&
 		pass test_idempotent_and_reapplies
@@ -173,6 +203,8 @@ test_settings
 test_format_default
 test_custom_format_preserved
 test_user_marker_preserved
+test_default_follows_updates
+test_migrates_v1_state
 test_static_marker_keeps_interval
 test_idempotent_and_reapplies
 test_split_pane

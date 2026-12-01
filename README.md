@@ -3,13 +3,13 @@
 A Claude Code plugin that marks your tmux tab when Claude is done or needs you.
 
 Running several Claude sessions in tmux windows? When one of them finishes, or
-stops to ask for permission, its tab gets a small star that slowly blinks until
+stops to ask for permission, its tab gets a small orange dot that slowly blinks until
 you switch to it. Your window names stay as they are; no sounds, no background
 processes, nothing to add to `tmux.conf`.
 
 ```
- 1:k9s  2:api*  ✦ 3:frontend  4:notes
-                ↑ swaps ✦ ↔ ✧ every 2 seconds, gone once you open the tab
+ 1:k9s  2:api*  ● 3:frontend  4:notes
+                ↑ orange, swaps ● ↔ ○ every 2 seconds, gone once you open the tab
 ```
 
 ## Install
@@ -34,7 +34,7 @@ Then restart any Claude Code sessions that are already running.
 
 1. Start `claude` in a tmux window and give it something to do.
 2. Switch to another window.
-3. When Claude finishes, the first window's tab shows `✦`. Switch back and it's gone.
+3. When Claude finishes, the first window's tab shows an orange `●`. Switch back and it's gone.
 
 ## How it works
 
@@ -53,8 +53,8 @@ running tmux server. Your `tmux.conf` file is never modified.
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| `window-status-format` | your format, prefixed with `#{T:@claude_nudge}` | draws the marker; your theme is kept and tmux's own `!` bell flag is hidden |
-| `@claude_nudge` | the marker format, only if you haven't set one | what the marker looks like |
+| `window-status-format` | your format, prefixed with `#{T:@claude_nudge_active}` | draws the marker; your theme is kept and tmux's own `!` bell flag is hidden |
+| `@claude_nudge_active` | your `@claude_nudge` if you set one, otherwise the default marker | what gets drawn; `@claude_nudge` itself is only ever set by you |
 | `bell-action` | `none` | no terminal beep on top of the marker |
 | `window-status-bell-style` | `default` | no reverse-video highlight on the tab |
 | `status-interval` | `1`, only while the marker is animated | redraws the status bar every second so the marker can blink |
@@ -65,15 +65,22 @@ kube context), use a static marker (see below) and your interval is left alone.
 
 ## Customize
 
-Set your own marker in `~/.tmux.conf`; the plugin won't overwrite it.
+Set your own marker in `~/.tmux.conf`; the plugin won't overwrite it. It
+takes effect the next time Claude rings.
 
 ```sh
-# a static dot (doesn't touch status-interval)
-set -g @claude_nudge '#{?window_bell_flag,● ,}'
+# a static orange dot (doesn't touch status-interval)
+set -g @claude_nudge '#{?window_bell_flag,#[fg=colour166]#[bold]●#[default] ,}'
 
 # slower: swap every 5 seconds
+set -g @claude_nudge '#{?window_bell_flag,#[fg=colour166]#[bold]#{?#{e|<:#{e|m:%S,10},5},●,○}#[default] ,}'
+
+# a star in the tab's own colour
 set -g @claude_nudge '#{?window_bell_flag,#{?#{e|<:#{e|m:%S,10},5},✦,✧} ,}'
 ```
+
+`colour166` is orange; any tmux colour works (`red`, `colour33`, `#ff8700`).
+`#[default]` switches back to the tab's normal style after the marker.
 
 ## Limitations
 
@@ -107,7 +114,7 @@ the hook and re-apply the settings.
 The tmux settings above stay until tmux restarts. To reset them right away:
 
 ```sh
-tmux set -gwu window-status-format \; set -gwu window-status-bell-style \; set -gu bell-action \; set -gu status-interval \; set -gu @claude_nudge
+tmux set -gwu window-status-format \; set -gwu window-status-bell-style \; set -gu bell-action \; set -gu status-interval \; set -gu @claude_nudge \; set -gu @claude_nudge_active
 tmux source-file ~/.tmux.conf
 ```
 

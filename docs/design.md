@@ -10,7 +10,8 @@ tab itself should show a quiet, slowly changing marker until they look at it.
 
 - When Claude finishes a turn (`Stop`) or waits on the user (`Notification`:
   permission prompt, question, idle), its tmux window's tab shows a marker.
-- The marker animates slowly: `✦` and `✧` swap every 2 seconds.
+- The marker animates slowly: an orange bold `●` and `○` swap every 2 seconds
+  (was `✦`/`✧` in 0.1.0; changed to be easier to spot).
 - The marker clears when the user switches to that tab.
 - Any pane in a split window can light its window's tab.
 - Install is two `/plugin` commands; no hand edits to `tmux.conf` or
@@ -43,11 +44,14 @@ look too and re-applies it on every ring.
 
 - `scripts/nudge.sh`, run on `Stop` and `Notification`:
   - Does nothing (exit 0, no output) when not inside tmux.
-  - Sets tmux user option `@claude_nudge` to the default marker format, unless
-    the user already set one (customization hook).
-  - Prepends `#{T:@claude_nudge}` to the global `window-status-format` unless
-    it already contains `@claude_nudge`; also rewrites `#{window_flags}` to
+  - Sets internal option `@claude_nudge_active` on every run: the user's
+    `@claude_nudge` if set (customization hook, never written by the plugin),
+    otherwise the current default. So a new default reaches existing installs.
+  - Prepends `#{T:@claude_nudge_active}` to the global `window-status-format`
+    unless it already contains it; also rewrites `#{window_flags}` to
     `#{s|!||:window_flags}` to hide tmux's own `!` bell flag.
+  - Cleans up 0.1.0 state: drops its `#{T:@claude_nudge}` prefix and unsets
+    `@claude_nudge` when it holds the 0.1.0 default (0.1.0 wrote it there).
   - Sets `bell-action none` (no terminal beep), `window-status-bell-style
     default` (no reverse-video highlight), and `status-interval 1`
     (animation) only when the marker is clock-based (contains `%`), so a
