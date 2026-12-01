@@ -1,0 +1,116 @@
+# tmux-nudge
+
+A Claude Code plugin that marks your tmux tab when Claude is done or needs you.
+
+Running several Claude sessions in tmux windows? When one of them finishes, or
+stops to ask for permission, its tab gets a small star that slowly blinks until
+you switch to it. Your window names stay as they are; no sounds, no background
+processes, nothing to add to `tmux.conf`.
+
+```
+ 1:k9s  2:api*  ✦ 3:frontend  4:notes
+                ↑ swaps ✦ ↔ ✧ every 2 seconds, gone once you open the tab
+```
+
+## Install
+
+Inside Claude Code:
+
+```
+/plugin marketplace add slash3b/tmux-nudge
+/plugin install tmux-nudge@tmux-nudge
+```
+
+Or from your shell:
+
+```sh
+claude plugin marketplace add slash3b/tmux-nudge
+claude plugin install tmux-nudge@tmux-nudge
+```
+
+Then restart any Claude Code sessions that are already running.
+
+## Try it
+
+1. Start `claude` in a tmux window and give it something to do.
+2. Switch to another window.
+3. When Claude finishes, the first window's tab shows `✦`. Switch back and it's gone.
+
+## How it works
+
+- On Claude Code's `Stop` (finished) and `Notification` (waiting for a
+  permission or an answer) hooks, `scripts/nudge.sh` rings the terminal bell
+  inside Claude's pane.
+- tmux flags that window, unless you're already looking at it, and clears the
+  flag by itself when you switch to it. Any pane of a split window lights the
+  window's tab.
+- The plugin draws that flag as the marker. Outside tmux it does nothing.
+
+## What it changes in tmux
+
+Each time it rings, the script (re)applies these global settings to your
+running tmux server. Your `tmux.conf` file is never modified.
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| `window-status-format` | your format, prefixed with `#{T:@claude_nudge}` | draws the marker; your theme is kept and tmux's own `!` bell flag is hidden |
+| `@claude_nudge` | the marker format, only if you haven't set one | what the marker looks like |
+| `bell-action` | `none` | no terminal beep on top of the marker |
+| `window-status-bell-style` | `default` | no reverse-video highlight on the tab |
+| `status-interval` | `1` | redraws the status bar every second so the marker can blink |
+
+## Customize
+
+Set your own marker in `~/.tmux.conf`; the plugin won't overwrite it.
+
+```sh
+# a static dot
+set -g @claude_nudge '#{?window_bell_flag,● ,}'
+
+# slower: swap every 5 seconds
+set -g @claude_nudge '#{?window_bell_flag,#{?#{e|<:#{e|m:%S,10},5},✦,✧} ,}'
+```
+
+## Limitations
+
+- Anything else that rings the bell in a window (a shell beep, say) also lights
+  its tab.
+- A split window has one tab, so one marker: it doesn't say which pane asked.
+- `bell-action none` is global, so bells no longer reach your terminal.
+- Reloading a `tmux.conf` that sets `status-interval` slows the blinking until
+  Claude rings again and puts it back to 1 second.
+
+## Requirements
+
+- tmux (tested with 3.5a)
+- Claude Code with plugin support
+- bash
+
+Tested on macOS; it uses nothing macOS-specific, so Linux should work too.
+
+## Uninstall
+
+```
+/plugin uninstall tmux-nudge@tmux-nudge
+/plugin marketplace remove tmux-nudge
+```
+
+The tmux settings above stay until tmux restarts. To reset them right away:
+
+```sh
+tmux set -gwu window-status-format \; set -gwu window-status-bell-style \; set -gu bell-action \; set -gu status-interval \; set -gu @claude_nudge
+tmux source-file ~/.tmux.conf
+```
+
+## Development
+
+```sh
+tests/test.sh
+```
+
+Runs `scripts/nudge.sh` against a throwaway tmux server; your own tmux is not
+touched.
+
+## License
+
+MIT
