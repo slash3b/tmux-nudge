@@ -49,7 +49,9 @@ look too and re-applies it on every ring.
     it already contains `@claude_nudge`; also rewrites `#{window_flags}` to
     `#{s|!||:window_flags}` to hide tmux's own `!` bell flag.
   - Sets `bell-action none` (no terminal beep), `window-status-bell-style
-    default` (no reverse-video highlight), `status-interval 1` (animation).
+    default` (no reverse-video highlight), and `status-interval 1`
+    (animation) only when the marker is clock-based (contains `%`), so a
+    static marker leaves the user's interval and `#()` widgets alone.
   - Writes `\a` to `#{pane_tty}` of `$TMUX_PANE`.
   - Silent and always exits 0; never blocks Claude.
 - `hooks/hooks.json` wires the script to `Stop` and `Notification`.

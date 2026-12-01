@@ -32,7 +32,12 @@ default_marker='#{?window_bell_flag,#{?#{e|<:#{e|m:%S,4},2},✦,✧} ,}'
 
 	tmux set -g bell-action none # no terminal beep, just the marker
 	tmux set -gw window-status-bell-style default
-	tmux set -g status-interval 1 # redraw often enough to animate
+
+	# Only an animated (clock-based) marker needs a redraw every second; a
+	# static marker leaves your status-interval, and your #() widgets, alone.
+	case $(tmux show -gqv @claude_nudge) in
+	*%*) tmux set -g status-interval 1 ;;
+	esac
 
 	tty=$(tmux display -p -t "$TMUX_PANE" '#{pane_tty}')
 	if [ -w "$tty" ]; then

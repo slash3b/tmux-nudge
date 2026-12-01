@@ -57,14 +57,18 @@ running tmux server. Your `tmux.conf` file is never modified.
 | `@claude_nudge` | the marker format, only if you haven't set one | what the marker looks like |
 | `bell-action` | `none` | no terminal beep on top of the marker |
 | `window-status-bell-style` | `default` | no reverse-video highlight on the tab |
-| `status-interval` | `1` | redraws the status bar every second so the marker can blink |
+| `status-interval` | `1`, only while the marker is animated | redraws the status bar every second so the marker can blink |
+
+A 1-second `status-interval` also makes tmux re-run any `#(...)` commands in
+your status bar every second. If yours runs something heavy (battery, weather,
+kube context), use a static marker (see below) and your interval is left alone.
 
 ## Customize
 
 Set your own marker in `~/.tmux.conf`; the plugin won't overwrite it.
 
 ```sh
-# a static dot
+# a static dot (doesn't touch status-interval)
 set -g @claude_nudge '#{?window_bell_flag,● ,}'
 
 # slower: swap every 5 seconds
@@ -77,12 +81,14 @@ set -g @claude_nudge '#{?window_bell_flag,#{?#{e|<:#{e|m:%S,10},5},✦,✧} ,}'
   its tab.
 - A split window has one tab, so one marker: it doesn't say which pane asked.
 - `bell-action none` is global, so bells no longer reach your terminal.
+- If you've turned off `monitor-bell`, tmux never flags the window and you'll
+  see nothing.
 - Reloading a `tmux.conf` that sets `status-interval` slows the blinking until
   Claude rings again and puts it back to 1 second.
 
 ## Requirements
 
-- tmux (tested with 3.5a)
+- tmux 3.2 or newer (tested with 3.5a)
 - Claude Code with plugin support
 - bash
 
@@ -94,6 +100,9 @@ Tested on macOS; it uses nothing macOS-specific, so Linux should work too.
 /plugin uninstall tmux-nudge@tmux-nudge
 /plugin marketplace remove tmux-nudge
 ```
+
+Restart any Claude Code sessions that are still running; until then they keep
+the hook and re-apply the settings.
 
 The tmux settings above stay until tmux restarts. To reset them right away:
 

@@ -136,6 +136,15 @@ test_user_marker_preserved() {
 		pass test_user_marker_preserved
 }
 
+test_static_marker_keeps_interval() {
+	reset
+	t set -g @claude_nudge '#{?window_bell_flag,● ,}'
+	t set -g status-interval 15
+	run_nudge t:0.0
+	expect test_static_marker_keeps_interval status-interval "$(t show -gv status-interval)" 15 &&
+		pass test_static_marker_keeps_interval
+}
+
 test_idempotent_and_reapplies() {
 	reset
 	run_nudge t:0.0
@@ -164,6 +173,7 @@ test_settings
 test_format_default
 test_custom_format_preserved
 test_user_marker_preserved
+test_static_marker_keeps_interval
 test_idempotent_and_reapplies
 test_split_pane
 
